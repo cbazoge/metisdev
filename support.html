@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Support | Metis Dev</title>
     <meta name="description" content="Get help and support for Metis Dev applications including exhala.">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=20261224b">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -36,9 +36,35 @@
 
             <section class="legal-section">
                 <h2>Contact Us</h2>
-                <p>Have a question, feedback, or need assistance? Reach out to us at:</p>
-                <p><a href="mailto:support@metisdev.com">support@metisdev.com</a></p>
-                <p>We typically respond within 24-48 hours.</p>
+                <p>Have a question, feedback, or need assistance with exhala? Send us a message. We typically respond within 24-48 hours.</p>
+                <p>Prefer email? Write to <a href="mailto:support@metisdev.com">support@metisdev.com</a>.</p>
+                <form class="contact-form support-form" id="support-form" data-topic="exhala support" data-email="support@metisdev.com" data-success="Thanks, your message is sent. We'll reply by email." action="https://api.web3forms.com/submit" method="POST">
+                    <!-- Web3Forms access key: public by design, it only identifies the destination inbox -->
+                    <input type="hidden" name="access_key" value="71e6ef47-f1ed-429c-82fc-60e4a93710a3">
+                    <input type="hidden" name="subject" value="exhala support request">
+                    <input type="hidden" name="from_name" value="exhala support">
+                    <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <div class="form-field">
+                        <label for="support-email">Email</label>
+                        <input type="email" id="support-email" name="email" autocomplete="email" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="support-message">What happened, or what would you like to ask?</label>
+                        <textarea id="support-message" name="message" rows="5" required></textarea>
+                    </div>
+                    <div class="form-field">
+                        <label for="support-device">iPhone model (optional)</label>
+                        <input type="text" id="support-device" name="iphone_model" autocomplete="off">
+                    </div>
+                    <div class="form-field">
+                        <label for="support-ios">iOS version (optional)</label>
+                        <input type="text" id="support-ios" name="ios_version" autocomplete="off" aria-describedby="support-ios-hint">
+                        <p class="form-hint" id="support-ios-hint">In the Settings app, under General, then About</p>
+                    </div>
+                    <button type="submit" class="btn btn-primary form-submit">Send</button>
+                    <p class="form-privacy">Your message reaches us through Web3Forms. <a href="privacy.html#contact-form">How it's handled</a></p>
+                    <p class="form-status" role="status" aria-live="polite"></p>
+                </form>
             </section>
 
             <section class="legal-section">
@@ -59,7 +85,7 @@
                 <p>Absolutely. All your data is stored locally on your device. We do not collect or transmit any personal information. See our <a href="privacy.html">Privacy Policy</a> for details.</p>
 
                 <h3>The app isn't working correctly. What should I do?</h3>
-                <p>Try closing and reopening the app. If the issue persists, make sure you have the latest version installed. If problems continue, contact us at <a href="mailto:support@metisdev.com">support@metisdev.com</a> with details about the issue.</p>
+                <p>Try closing and reopening the app. If the issue persists, make sure you have the latest version installed. If problems continue, <a href="#support-form">send us a message</a> with details about the issue.</p>
             </section>
 
             <section class="legal-section">
@@ -84,6 +110,6 @@
         </div>
     </footer>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=20261224b"></script>
 </body>
 </html>

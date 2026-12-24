@@ -41,12 +41,12 @@ const revealObserver = new IntersectionObserver((entries) => {
 
 revealTargets.forEach(el => revealObserver.observe(el));
 
-// Contact form: send through Web3Forms without leaving the page.
-// Without JavaScript the form still posts to Web3Forms directly.
-const contactForm = document.getElementById('contact-form');
-if (contactForm) {
-    const statusEl = document.getElementById('form-status');
-    const submitBtn = contactForm.querySelector('.form-submit');
+// Contact and support forms: send through Web3Forms without leaving the page.
+// Without JavaScript the forms still post to Web3Forms directly.
+document.querySelectorAll('.contact-form').forEach(form => {
+    const { topic, email, success } = form.dataset;
+    const statusEl = form.querySelector('.form-status');
+    const submitBtn = form.querySelector('.form-submit');
     let sending = false;
 
     const setStatus = (state, ...content) => {
@@ -55,28 +55,31 @@ if (contactForm) {
     };
 
     // If sending fails, offer an email link that keeps what the visitor typed
-    const fallbackLink = (fields) => {
-        const subject = `Project inquiry from ${fields.name}`;
-        const body = `Name: ${fields.name}\nEmail: ${fields.email}\n\nProject:\n${fields.project}`;
+    const fallbackLink = (subject) => {
+        const body = [...form.querySelectorAll('.form-field')]
+            .map(field => [field.querySelector('label').textContent, field.querySelector('input, select, textarea').value])
+            .filter(([, value]) => value)
+            .map(([label, value]) => `${label}: ${value}`)
+            .join('\n');
         const link = document.createElement('a');
-        link.href = `mailto:hello@metisdev.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        link.textContent = 'hello@metisdev.com';
+        link.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        link.textContent = email;
         return link;
     };
 
-    contactForm.addEventListener('submit', async (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (sending) return;
 
-        const fields = Object.fromEntries(new FormData(contactForm));
-        fields.subject = `Project inquiry from ${fields.name}`;
+        const fields = Object.fromEntries(new FormData(form));
+        fields.subject = `${fields.service || topic}: message from ${fields.name || fields.email}`;
 
         sending = true;
         submitBtn.setAttribute('aria-disabled', 'true');
         setStatus('sending', 'Sending...');
 
         try {
-            const response = await fetch(contactForm.action, {
+            const response = await fetch(form.action, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
                 body: JSON.stringify(fields),
@@ -85,13 +88,13 @@ if (contactForm) {
             const result = await response.json();
             if (!response.ok || !result.success) throw new Error('Submission rejected');
 
-            contactForm.reset();
-            setStatus('success', "Thanks, your message is sent. I'll reply by email.");
+            form.reset();
+            setStatus('success', success);
         } catch (error) {
-            setStatus('error', "Your message didn't go through. Please email me at ", fallbackLink(fields), '. The link opens a draft with your text in it.');
+            setStatus('error', "Your message didn't go through. Please email ", fallbackLink(fields.subject), '. The link opens a draft with your text in it.');
         } finally {
             sending = false;
             submitBtn.removeAttribute('aria-disabled');
         }
     });
-}
+});
