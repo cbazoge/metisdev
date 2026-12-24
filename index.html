@@ -148,7 +148,12 @@
                 <p class="contact-text">Tell me what your app does and where you want on-device AI to fit. I read every message myself and reply personally.</p>
                 <p class="contact-email-fallback">Prefer email? Reach me directly at <a href="mailto:hello@metisdev.com" class="contact-email">hello@metisdev.com</a>.</p>
             </div>
-            <form class="contact-form" id="contact-form" novalidate>
+            <form class="contact-form" id="contact-form" action="https://api.web3forms.com/submit" method="POST">
+                <!-- Web3Forms access key: public by design, it only identifies the destination inbox -->
+                <input type="hidden" name="access_key" value="71e6ef47-f1ed-429c-82fc-60e4a93710a3">
+                <input type="hidden" name="subject" value="Project inquiry from metisdev.com">
+                <input type="hidden" name="from_name" value="Metis Dev website">
+                <input type="checkbox" name="botcheck" class="form-botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <div class="form-field">
                     <label for="contact-name">Name</label>
                     <input type="text" id="contact-name" name="name" autocomplete="name" required>
@@ -162,6 +167,7 @@
                     <textarea id="contact-project" name="project" rows="3" required></textarea>
                 </div>
                 <button type="submit" class="btn btn-primary form-submit">Send</button>
+                <p class="form-privacy">Your message goes to my inbox through Web3Forms. <a href="privacy.html#contact-form">How it's handled</a></p>
                 <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
             </form>
         </div>

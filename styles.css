@@ -13,6 +13,7 @@
     --color-ink-muted: #55534a;
     --color-accent: #24594a;
     --color-accent-strong: #163d33;
+    --color-error: #8f2d1d;
     --color-accent-soft: rgba(36, 89, 74, 0.1);
     --color-border: rgba(28, 27, 22, 0.14);
     --color-border-strong: rgba(28, 27, 22, 0.28);
@@ -532,6 +533,31 @@ a {
     font-weight: 600;
 }
 
+.form-status[data-state="error"] {
+    color: var(--color-error);
+    font-weight: 600;
+}
+
+.form-status a,
+.form-privacy a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.form-submit[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.form-botcheck {
+    display: none;
+}
+
+.form-privacy {
+    font-size: 0.85rem;
+    color: var(--color-ink-muted);
+}
+
 /* Footer */
 .footer {
     padding: 40px 0;
@@ -732,6 +758,10 @@ a {
     position: absolute;
     left: 0;
     color: var(--color-accent);
+}
+
+.legal-section[id] {
+    scroll-margin-top: 100px;
 }
 
 .legal-section a {

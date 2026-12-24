@@ -41,29 +41,57 @@ const revealObserver = new IntersectionObserver((entries) => {
 
 revealTargets.forEach(el => revealObserver.observe(el));
 
-// Contact form: build a prefilled mailto since this is a static site with no backend
+// Contact form: send through Web3Forms without leaving the page.
+// Without JavaScript the form still posts to Web3Forms directly.
 const contactForm = document.getElementById('contact-form');
 if (contactForm) {
     const statusEl = document.getElementById('form-status');
-    contactForm.addEventListener('submit', (e) => {
+    const submitBtn = contactForm.querySelector('.form-submit');
+    let sending = false;
+
+    const setStatus = (state, ...content) => {
+        statusEl.setAttribute('data-state', state);
+        statusEl.replaceChildren(...content);
+    };
+
+    // If sending fails, offer an email link that keeps what the visitor typed
+    const fallbackLink = (fields) => {
+        const subject = `Project inquiry from ${fields.name}`;
+        const body = `Name: ${fields.name}\nEmail: ${fields.email}\n\nProject:\n${fields.project}`;
+        const link = document.createElement('a');
+        link.href = `mailto:hello@metisdev.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        link.textContent = 'hello@metisdev.com';
+        return link;
+    };
+
+    contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!contactForm.checkValidity()) {
-            contactForm.reportValidity();
-            return;
-        }
-        const name = document.getElementById('contact-name').value.trim();
-        const email = document.getElementById('contact-email').value.trim();
-        const project = document.getElementById('contact-project').value.trim();
+        if (sending) return;
 
-        const subject = `Project inquiry from ${name}`;
-        const body = `Name: ${name}\nEmail: ${email}\n\nProject:\n${project}`;
-        const mailtoUrl = `mailto:hello@metisdev.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        const fields = Object.fromEntries(new FormData(contactForm));
+        fields.subject = `Project inquiry from ${fields.name}`;
 
-        window.location.href = mailtoUrl;
+        sending = true;
+        submitBtn.setAttribute('aria-disabled', 'true');
+        setStatus('sending', 'Sending...');
 
-        if (statusEl) {
-            statusEl.textContent = "Opening your email client to send this — if nothing happens, email hello@metisdev.com directly.";
-            statusEl.setAttribute('data-state', 'success');
+        try {
+            const response = await fetch(contactForm.action, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                body: JSON.stringify(fields),
+                signal: AbortSignal.timeout(15000)
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error('Submission rejected');
+
+            contactForm.reset();
+            setStatus('success', "Thanks, your message is sent. I'll reply by email.");
+        } catch (error) {
+            setStatus('error', "Your message didn't go through. Please email me at ", fallbackLink(fields), '. The link opens a draft with your text in it.');
+        } finally {
+            sending = false;
+            submitBtn.removeAttribute('aria-disabled');
         }
     });
 }
