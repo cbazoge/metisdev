@@ -2,17 +2,27 @@
 const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
 const navLinks = document.querySelector('.nav-links');
 
+const setMenuOpen = (open) => {
+    mobileMenuBtn.classList.toggle('active', open);
+    navLinks.classList.toggle('active', open);
+    mobileMenuBtn.setAttribute('aria-expanded', String(open));
+};
+
 mobileMenuBtn.addEventListener('click', () => {
-    mobileMenuBtn.classList.toggle('active');
-    navLinks.classList.toggle('active');
+    setMenuOpen(mobileMenuBtn.getAttribute('aria-expanded') !== 'true');
 });
 
 // Close mobile menu when clicking a link
 navLinks.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-        mobileMenuBtn.classList.remove('active');
-        navLinks.classList.remove('active');
-    });
+    link.addEventListener('click', () => setMenuOpen(false));
+});
+
+// Close mobile menu with Escape and return to the button
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileMenuBtn.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false);
+        mobileMenuBtn.focus();
+    }
 });
 
 // Smooth scroll for navigation links

@@ -679,6 +679,10 @@ a {
 
     .mobile-menu-btn {
         display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
     }
 
     .mobile-menu-btn.active span:nth-child(1) {
